@@ -1,37 +1,31 @@
 library(sf)
 library(spatstat)
 
-##BANTIMURUNG
-# 2. Masukkan path file .gpkg kecamatan
+## 1. BANTIMURUNG
+# Masukkan path file .gpkg kecamatan Bantimurung
 file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Bantimurung.gpkg"
 
-# 3. Baca data spasial .gpkg
+# Baca data spasial .gpkg
 pt_kec <- st_read(file_path)
 
-# 4. Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750)
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
 pt_kec <- st_transform(pt_kec, 32750)
 
-# 5. Ambil koordinat titik dan hitung jumlah faskesnya
+# Mengidentifikasi koordinat titik dan menghitung jumlah faskesnya
 coords <- st_coordinates(pt_kec)
 n_pts <- nrow(pt_kec)
 
-# Input luas wilayah
+# Input luas wilayah kecamatan Bantimurung
 luas_kec <- 151676000 
 
-# 6. Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+# Membuat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
 win <- owin(range(coords[,1]), range(coords[,2]))
 ppp_kec <- ppp(coords[,1], coords[,2], window = win)
 
-# 7. Hitung jarak terdekat (Observed), jarak teoretis (Expected), dan NNI
-#obs_dist <- mean(nndist(ppp_kec))         # Rata-rata jarak nyata terdekat
-#area_win <- area(win)                     # Luas area wilayah
-#exp_dist <- 0.5 / sqrt(n_pts / area_win)  # Jarak teoretis pola acak
-#nni_val <- obs_dist / exp_dist            # Nilai Indeks Nearest Neighbor
-
-# 8. Perhitungan Manual ANN, Z-Score, dan P-Value
+# Perhitungan ANN, Z-Score, dan P-Value
 nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
 d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
-d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan teoretis jika pola acak
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan jika pola acak
 ann <- d_o / d_e                         # Indeks Nearest Neighbor
 
 # Menghitung Standard Error (SE) dan Z-score
@@ -46,59 +40,52 @@ pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
                       ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
                              ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
 
-# 8. Tampilkan hasil akhirnya dalam bentuk tabel ringkas
+# Menampilkan hasil akhirnya dalam bentuk tabel ringkas
 hasil_kecamatan <- data.frame(
-  Kecamatan = "Bantimurung",                 # Diganti nama kecamatan sesuai file yang dihitung
+  Kecamatan = "Bantimurung",            
   Jumlah_Faskes = n_pts,
-  Observed_Mean_Dist = d_o, #obs_dist,
-  Expected_Mean_Dist = d_e, #exp_dist,
-  NNI = ann, #nni_val,
+  Observed_Mean_Dist = d_o, 
+  Expected_Mean_Dist = d_e,
+  NNI = ann, 
   Z_Score = z_score,
   P_Value = p_value,
   pola = pola
   
 )
-
 print(hasil_kecamatan)
 
-##BONTOA
-# 2. Masukkan path file .gpkg kecamatan
+## 2. BONTOA
+# Masukkan path file .gpkg kecamatan 
 file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Bontoa.gpkg"
 
-# 3. Baca data spasial .gpkg
+# Baca data spasial .gpkg
 pt_kec <- st_read(file_path)
 
-# 4. Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750)
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
 pt_kec <- st_transform(pt_kec, 32750)
 
-# 5. Ambil koordinat titik dan hitung jumlah faskesnya
+# Mengidentifikasi koordinat titik dan menghitung jumlah faskesnya
 coords <- st_coordinates(pt_kec)
 n_pts <- nrow(pt_kec)
 
-# Input luas wilayah
+# Input luas wilayah Bontoa
 luas_kec <- 64134710
 
-# 6. Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+# Membuat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
 win <- owin(range(coords[,1]), range(coords[,2]))
 ppp_kec <- ppp(coords[,1], coords[,2], window = win)
 
-# 7. Hitung jarak terdekat (Observed), jarak teoretis (Expected), dan NNI
-#obs_dist <- mean(nndist(ppp_kec))         # Rata-rata jarak nyata terdekat
-#area_win <- area(win)                     # Luas area wilayah
-#exp_dist <- 0.5 / sqrt(n_pts / area_win)  # Jarak teoretis pola acak
-#nni_val <- obs_dist / exp_dist            # Nilai Indeks Nearest Neighbor
-
-# 8. Perhitungan Manual ANN, Z-Score, dan P-Value
+# Perhitungan ANN, Z-Score, dan P-Value
 nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
 d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
-d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan teoretis jika pola acak
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan jika pola acak
 ann <- d_o / d_e                         # Indeks Nearest Neighbor
 
 # Menghitung Standard Error (SE) dan Z-score
 se <- 0.26136 / sqrt(n_pts^2 / luas_kec)
 z_score <- (d_o - d_e) / se
 
-# Menghitung P-value (dua sisi)
+# Menghitung P-value 
 p_value <- 2 * pnorm(-abs(z_score))
 
 pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
@@ -106,59 +93,105 @@ pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
                       ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
                              ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
 
-# 8. Tampilkan hasil akhirnya dalam bentuk tabel ringkas
+# Menampilkan hasil akhirnya dalam bentuk tabel ringkas
 hasil_kecamatan <- data.frame(
-  Kecamatan = "Bontoa",                 # Ganti nama kecamatan sesuai file yang dihitung
+  Kecamatan = "Bontoa",                 
   Jumlah_Faskes = n_pts,
-  Observed_Mean_Dist = d_o, #obs_dist,
-  Expected_Mean_Dist = d_e, #exp_dist,
-  NNI = ann, #nni_val,
+  Observed_Mean_Dist = d_o, 
+  Expected_Mean_Dist = d_e, 
+  NNI = ann, 
   Z_Score = z_score,
   P_Value = p_value,
   pola = pola
   
 )
-
 print(hasil_kecamatan)
 
-##CENRANA
-# 2. Masukkan path file .gpkg kecamatan
+## 3. CAMBA
+# Masukkan path file .gpkg kecamatan Camba
+file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Camba.gpkg"
+
+# Baca data spasial .gpkg
+pt_kec <- st_read(file_path)
+
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
+pt_kec <- st_transform(pt_kec, 32750)
+
+# Mengidentifikasi koordinat titik dan menghitung jumlah faskesnya
+coords <- st_coordinates(pt_kec)
+n_pts <- nrow(pt_kec)
+
+# Input luas wilayah Camba
+luas_kec <- 121927683
+
+# Membuat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+win <- owin(range(coords[,1]), range(coords[,2]))
+ppp_kec <- ppp(coords[,1], coords[,2], window = win)
+
+# Perhitungan ANN, Z-Score, dan P-Value
+nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
+d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan jika pola acak
+ann <- d_o / d_e                         # Indeks Nearest Neighbor
+
+# Menghitung Standard Error (SE) dan Z-score
+se <- 0.26136 / sqrt(n_pts^2 / luas_kec)
+z_score <- (d_o - d_e) / se
+
+# Menghitung P-value 
+p_value <- 2 * pnorm(-abs(z_score))
+
+pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
+               ifelse(p_value < 0.05 & ann > 1, "Menyebar (Signifikan)",
+                      ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
+                             ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
+
+# Menampilkan hasil akhirnya dalam bentuk tabel ringkas
+hasil_kecamatan <- data.frame(
+  Kecamatan = "Camba",                 
+  Jumlah_Faskes = n_pts,
+  Observed_Mean_Dist = d_o, 
+  Expected_Mean_Dist = d_e, 
+  NNI = ann, 
+  Z_Score = z_score,
+  P_Value = p_value,
+  pola = pola
+  
+)
+print(hasil_kecamatan)
+
+## 4. CENRANA
+# Masukkan path file .gpkg kecamatan Cenrana
 file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Cenrana.gpkg"
 
-# 3. Baca data spasial .gpkg
+# Baca data spasial .gpkg
 pt_kec <- st_read(file_path)
 
-# 4. Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750)
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
 pt_kec <- st_transform(pt_kec, 32750)
 
-# 5. Ambil koordinat titik dan hitung jumlah faskesnya
+# Mengidentifikasi koordinat titik dan menghitung jumlah faskesnya
 coords <- st_coordinates(pt_kec)
 n_pts <- nrow(pt_kec)
 
-# Input luas wilayah
+# Input luas wilayah Kec. Cenrana
 luas_kec <- 208409741 
 
-# 6. Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+# Membuat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
 win <- owin(range(coords[,1]), range(coords[,2]))
 ppp_kec <- ppp(coords[,1], coords[,2], window = win)
 
-# 7. Hitung jarak terdekat (Observed), jarak teoretis (Expected), dan NNI
-#obs_dist <- mean(nndist(ppp_kec))         # Rata-rata jarak nyata terdekat
-#area_win <- area(win)                     # Luas area wilayah
-#exp_dist <- 0.5 / sqrt(n_pts / area_win)  # Jarak teoretis pola acak
-#nni_val <- obs_dist / exp_dist            # Nilai Indeks Nearest Neighbor
-
-# 8. Perhitungan Manual ANN, Z-Score, dan P-Value
+# Perhitungan ANN, Z-Score, dan P-Value
 nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
 d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
-d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan teoretis jika pola acak
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan jika pola acak
 ann <- d_o / d_e                         # Indeks Nearest Neighbor
 
 # Menghitung Standard Error (SE) dan Z-score
 se <- 0.26136 / sqrt(n_pts^2 / luas_kec)
 z_score <- (d_o - d_e) / se
 
-# Menghitung P-value (dua sisi)
+# Menghitung P-value 
 p_value <- 2 * pnorm(-abs(z_score))
 
 pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
@@ -166,52 +199,45 @@ pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
                       ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
                              ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
 
-# 8. Tampilkan hasil akhirnya dalam bentuk tabel ringkas
+# Menampilkan hasil akhirnya dalam bentuk tabel ringkas
 hasil_kecamatan <- data.frame(
-  Kecamatan = "Cenrana",                 # Ganti nama kecamatan sesuai file yang dihitung
+  Kecamatan = "Cenrana",                 
   Jumlah_Faskes = n_pts,
-  Observed_Mean_Dist = d_o, #obs_dist,
-  Expected_Mean_Dist = d_e, #exp_dist,
-  NNI = ann, #nni_val,
+  Observed_Mean_Dist = d_o, 
+  Expected_Mean_Dist = d_e, 
+  NNI = ann, 
   Z_Score = z_score,
   P_Value = p_value,
   pola = pola
   
 )
-
 print(hasil_kecamatan)
 
-##LAU
-# 2. Masukkan path file .gpkg kecamatan
+## 5. LAU
+# Masukkan path file .gpkg kecamatan Lau
 file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Lau.gpkg"
 
-# 3. Baca data spasial .gpkg
+# Baca data spasial .gpkg
 pt_kec <- st_read(file_path)
 
-# 4. Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750)
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
 pt_kec <- st_transform(pt_kec, 32750)
 
-# 5. Ambil koordinat titik dan hitung jumlah faskesnya
+# Mengidentifikasi koordinat titik dan menghitung jumlah faskesnya
 coords <- st_coordinates(pt_kec)
 n_pts <- nrow(pt_kec)
 
-# Input luas wilayah
+# Input luas wilayah Kec. Lau
 luas_kec <- 41710908 
 
-# 6. Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+# Membuat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
 win <- owin(range(coords[,1]), range(coords[,2]))
 ppp_kec <- ppp(coords[,1], coords[,2], window = win)
 
-# 7. Hitung jarak terdekat (Observed), jarak teoretis (Expected), dan NNI
-#obs_dist <- mean(nndist(ppp_kec))         # Rata-rata jarak nyata terdekat
-#area_win <- area(win)                     # Luas area wilayah
-#exp_dist <- 0.5 / sqrt(n_pts / area_win)  # Jarak teoretis pola acak
-#nni_val <- obs_dist / exp_dist            # Nilai Indeks Nearest Neighbor
-
-# 8. Perhitungan Manual ANN, Z-Score, dan P-Value
+# Perhitungan ANN, Z-Score, dan P-Value
 nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
 d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
-d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan teoretis jika pola acak
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan jika pola acak
 ann <- d_o / d_e                         # Indeks Nearest Neighbor
 
 # Menghitung Standard Error (SE) dan Z-score
@@ -226,52 +252,45 @@ pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
                       ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
                              ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
 
-# 8. Tampilkan hasil akhirnya dalam bentuk tabel ringkas
+# Menampilkan hasil akhirnya dalam bentuk tabel ringkas
 hasil_kecamatan <- data.frame(
-  Kecamatan = "Lau",                 # Ganti nama kecamatan sesuai file yang dihitung
+  Kecamatan = "Lau",                 
   Jumlah_Faskes = n_pts,
-  Observed_Mean_Dist = d_o, #obs_dist,
-  Expected_Mean_Dist = d_e, #exp_dist,
-  NNI = ann, #nni_val,
+  Observed_Mean_Dist = d_o,
+  Expected_Mean_Dist = d_e,
+  NNI = ann,
   Z_Score = z_score,
   P_Value = p_value,
   pola = pola
   
 )
-
 print(hasil_kecamatan)
 
-##MALLAWA
-# 2. Masukkan path file .gpkg kecamatan
+## 6. MALLAWA
+# Masukkan path file .gpkg kecamatan Kec. Mallawa
 file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Mallawa.gpkg"
 
-# 3. Baca data spasial .gpkg
+# Baca data spasial .gpkg
 pt_kec <- st_read(file_path)
 
-# 4. Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750)
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
 pt_kec <- st_transform(pt_kec, 32750)
 
-# 5. Ambil koordinat titik dan hitung jumlah faskesnya
+# Mengidentifikasi koordinat titik dan hitung jumlah faskesnya
 coords <- st_coordinates(pt_kec)
 n_pts <- nrow(pt_kec)
 
-# Input luas wilayah
+# Input luas wilayah Mallawa
 luas_kec <- 231036985 
 
-# 6. Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+# Membuat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
 win <- owin(range(coords[,1]), range(coords[,2]))
 ppp_kec <- ppp(coords[,1], coords[,2], window = win)
 
-# 7. Hitung jarak terdekat (Observed), jarak teoretis (Expected), dan NNI
-#obs_dist <- mean(nndist(ppp_kec))         # Rata-rata jarak nyata terdekat
-#area_win <- area(win)                     # Luas area wilayah
-#exp_dist <- 0.5 / sqrt(n_pts / area_win)  # Jarak teoretis pola acak
-#nni_val <- obs_dist / exp_dist            # Nilai Indeks Nearest Neighbor
-
-# 8. Perhitungan Manual ANN, Z-Score, dan P-Value
+# Perhitungan ANN, Z-Score, dan P-Value
 nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
 d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
-d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan teoretis jika pola acak
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan  jika pola acak
 ann <- d_o / d_e                         # Indeks Nearest Neighbor
 
 # Menghitung Standard Error (SE) dan Z-score
@@ -286,12 +305,12 @@ pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
                       ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
                              ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
 
-# 8. Tampilkan hasil akhirnya dalam bentuk tabel ringkas
+# Menampilkan hasil akhirnya dalam bentuk tabel ringkas
 hasil_kecamatan <- data.frame(
-  Kecamatan = "Mallawa",                 # Ganti nama kecamatan sesuai file yang dihitung
+  Kecamatan = "Mallawa",                 
   Jumlah_Faskes = n_pts,
-  Observed_Mean_Dist = d_o, #obs_dist,
-  Expected_Mean_Dist = d_e, #exp_dist,
+  Observed_Mean_Dist = d_o, 
+  Expected_Mean_Dist = d_e, 
   NNI = ann, #nni_val,
   Z_Score = z_score,
   P_Value = p_value,
@@ -301,37 +320,31 @@ hasil_kecamatan <- data.frame(
 
 print(hasil_kecamatan)
 
-##MANDAI
-# 2. Masukkan path file .gpkg kecamatan
+## 7. MANDAI
+# Masukkan path file .gpkg kecamatan
 file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Mandai.gpkg"
 
-# 3. Baca data spasial .gpkg
+# Baca data spasial .gpkg
 pt_kec <- st_read(file_path)
 
-# 4. Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750)
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
 pt_kec <- st_transform(pt_kec, 32750)
 
-# 5. Ambil koordinat titik dan hitung jumlah faskesnya
+# Mengidentifikasi koordinat titik dan hitung jumlah faskesnya
 coords <- st_coordinates(pt_kec)
 n_pts <- nrow(pt_kec)
 
-# Input luas wilayah
+# Input luas wilayah Mandai
 luas_kec <- 38141834 
 
-# 6. Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+# Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
 win <- owin(range(coords[,1]), range(coords[,2]))
 ppp_kec <- ppp(coords[,1], coords[,2], window = win)
 
-# 7. Hitung jarak terdekat (Observed), jarak teoretis (Expected), dan NNI
-#obs_dist <- mean(nndist(ppp_kec))         # Rata-rata jarak nyata terdekat
-#area_win <- area(win)                     # Luas area wilayah
-#exp_dist <- 0.5 / sqrt(n_pts / area_win)  # Jarak teoretis pola acak
-#nni_val <- obs_dist / exp_dist            # Nilai Indeks Nearest Neighbor
-
-# 8. Perhitungan Manual ANN, Z-Score, dan P-Value
+# Perhitungan ANN, Z-Score, dan P-Value
 nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
 d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
-d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan teoretis jika pola acak
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan jika pola acak
 ann <- d_o / d_e                         # Indeks Nearest Neighbor
 
 # Menghitung Standard Error (SE) dan Z-score
@@ -346,52 +359,44 @@ pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
                       ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
                              ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
 
-# 8. Tampilkan hasil akhirnya dalam bentuk tabel ringkas
+# Menampilkan hasil akhirnya dalam bentuk tabel ringkas
 hasil_kecamatan <- data.frame(
-  Kecamatan = "Mandai",                 # Ganti nama kecamatan sesuai file yang dihitung
-  Jumlah_Faskes = n_pts,
-  Observed_Mean_Dist = d_o, #obs_dist,
-  Expected_Mean_Dist = d_e, #exp_dist,
-  NNI = ann, #nni_val,
+  Kecamatan = "Mandai",               
+  Observed_Mean_Dist = d_o,
+  Expected_Mean_Dist = d_e,
+  NNI = ann, 
   Z_Score = z_score,
   P_Value = p_value,
   pola = pola
   
 )
-
 print(hasil_kecamatan)
 
-##MAROS BARU
-# 2. Masukkan path file .gpkg kecamatan
+## 8. MAROS BARU
+# Masukkan path file .gpkg Kecamatan Maros Baru
 file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Maros Baru.gpkg"
 
-# 3. Baca data spasial .gpkg
+# Baca data spasial .gpkg
 pt_kec <- st_read(file_path)
 
-# 4. Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750)
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
 pt_kec <- st_transform(pt_kec, 32750)
 
-# 5. Ambil koordinat titik dan hitung jumlah faskesnya
+# Mengidentifikasi koordinat titik dan hitung jumlah faskesnya
 coords <- st_coordinates(pt_kec)
 n_pts <- nrow(pt_kec)
 
-# Input luas wilayah
+# Input luas wilayah Maros Baru
 luas_kec <- 39603781 
 
-# 6. Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+# Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
 win <- owin(range(coords[,1]), range(coords[,2]))
 ppp_kec <- ppp(coords[,1], coords[,2], window = win)
 
-# 7. Hitung jarak terdekat (Observed), jarak teoretis (Expected), dan NNI
-#obs_dist <- mean(nndist(ppp_kec))         # Rata-rata jarak nyata terdekat
-#area_win <- area(win)                     # Luas area wilayah
-#exp_dist <- 0.5 / sqrt(n_pts / area_win)  # Jarak teoretis pola acak
-#nni_val <- obs_dist / exp_dist            # Nilai Indeks Nearest Neighbor
-
-# 8. Perhitungan Manual ANN, Z-Score, dan P-Value
+# Perhitungan ANN, Z-Score, dan P-Value
 nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
 d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
-d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan teoretis jika pola acak
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan jika pola acak
 ann <- d_o / d_e                         # Indeks Nearest Neighbor
 
 # Menghitung Standard Error (SE) dan Z-score
@@ -406,52 +411,45 @@ pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
                       ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
                              ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
 
-# 8. Tampilkan hasil akhirnya dalam bentuk tabel ringkas
+# Menampilkan hasil akhirnya dalam bentuk tabel ringkas
 hasil_kecamatan <- data.frame(
-  Kecamatan = "Maros Baru",                 # Ganti nama kecamatan sesuai file yang dihitung
+  Kecamatan = "Maros Baru",
   Jumlah_Faskes = n_pts,
-  Observed_Mean_Dist = d_o, #obs_dist,
-  Expected_Mean_Dist = d_e, #exp_dist,
-  NNI = ann, #nni_val,
+  Observed_Mean_Dist = d_o, 
+  Expected_Mean_Dist = d_e, 
+  NNI = ann, 
   Z_Score = z_score,
   P_Value = p_value,
   pola = pola
   
 )
-
 print(hasil_kecamatan)
 
-##MARUSU
-# 2. Masukkan path file .gpkg kecamatan
+## 9. MARUSU
+# Masukkan path file .gpkg kecamatan Marusu
 file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Marusu.gpkg"
 
-# 3. Baca data spasial .gpkg
+# Baca data spasial .gpkg
 pt_kec <- st_read(file_path)
 
-# 4. Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750)
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
 pt_kec <- st_transform(pt_kec, 32750)
 
-# 5. Ambil koordinat titik dan hitung jumlah faskesnya
+# Mengidentifikasi koordinat titik dan menghitung jumlah faskesnya
 coords <- st_coordinates(pt_kec)
 n_pts <- nrow(pt_kec)
 
 # Input luas wilayah
 luas_kec <- 48670001
 
-# 6. Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+# Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
 win <- owin(range(coords[,1]), range(coords[,2]))
 ppp_kec <- ppp(coords[,1], coords[,2], window = win)
 
-# 7. Hitung jarak terdekat (Observed), jarak teoretis (Expected), dan NNI
-#obs_dist <- mean(nndist(ppp_kec))         # Rata-rata jarak nyata terdekat
-#area_win <- area(win)                     # Luas area wilayah
-#exp_dist <- 0.5 / sqrt(n_pts / area_win)  # Jarak teoretis pola acak
-#nni_val <- obs_dist / exp_dist            # Nilai Indeks Nearest Neighbor
-
-# 8. Perhitungan Manual ANN, Z-Score, dan P-Value
+# Perhitungan ANN, Z-Score, dan P-Value
 nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
 d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
-d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan teoretis jika pola acak
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan jika pola acak
 ann <- d_o / d_e                         # Indeks Nearest Neighbor
 
 # Menghitung Standard Error (SE) dan Z-score
@@ -466,59 +464,52 @@ pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
                       ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
                              ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
 
-# 8. Tampilkan hasil akhirnya dalam bentuk tabel ringkas
+# Menampilkan hasil akhirnya dalam bentuk tabel ringkas
 hasil_kecamatan <- data.frame(
-  Kecamatan = "Marusu",                 # Ganti nama kecamatan sesuai file yang dihitung
+  Kecamatan = "Marusu",                
   Jumlah_Faskes = n_pts,
-  Observed_Mean_Dist = d_o, #obs_dist,
-  Expected_Mean_Dist = d_e, #exp_dist,
-  NNI = ann, #nni_val,
+  Observed_Mean_Dist = d_o,
+  Expected_Mean_Dist = d_e,
+  NNI = ann, 
   Z_Score = z_score,
   P_Value = p_value,
   pola = pola
   
 )
-
 print(hasil_kecamatan)
 
-##MONCONGLOE
-# 2. Masukkan path file .gpkg kecamatan
+## 10. MONCONGLOE
+# Masukkan path file .gpkg kecamatan Moncongloe
 file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Moncongloe.gpkg"
 
-# 3. Baca data spasial .gpkg
+# Baca data spasial .gpkg
 pt_kec <- st_read(file_path)
 
-# 4. Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750)
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
 pt_kec <- st_transform(pt_kec, 32750)
 
-# 5. Ambil koordinat titik dan hitung jumlah faskesnya
+# Mengidentifikasi koordinat titik dan hitung jumlah faskesnya
 coords <- st_coordinates(pt_kec)
 n_pts <- nrow(pt_kec)
 
-# Input luas wilayah
+# Input luas wilayah Mocongloe
 luas_kec <- 38234711 
 
-# 6. Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+# Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
 win <- owin(range(coords[,1]), range(coords[,2]))
 ppp_kec <- ppp(coords[,1], coords[,2], window = win)
 
-# 7. Hitung jarak terdekat (Observed), jarak teoretis (Expected), dan NNI
-#obs_dist <- mean(nndist(ppp_kec))         # Rata-rata jarak nyata terdekat
-#area_win <- area(win)                     # Luas area wilayah
-#exp_dist <- 0.5 / sqrt(n_pts / area_win)  # Jarak teoretis pola acak
-#nni_val <- obs_dist / exp_dist            # Nilai Indeks Nearest Neighbor
-
-# 8. Perhitungan Manual ANN, Z-Score, dan P-Value
+# Perhitungan ANN, Z-Score, dan P-Value
 nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
 d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
-d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan teoretis jika pola acak
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak jika pola acak
 ann <- d_o / d_e                         # Indeks Nearest Neighbor
 
 # Menghitung Standard Error (SE) dan Z-score
 se <- 0.26136 / sqrt(n_pts^2 / luas_kec)
 z_score <- (d_o - d_e) / se
 
-# Menghitung P-value (dua sisi)
+# Menghitung P-value 
 p_value <- 2 * pnorm(-abs(z_score))
 
 pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
@@ -526,59 +517,53 @@ pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
                       ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
                              ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
 
-# 8. Tampilkan hasil akhirnya dalam bentuk tabel ringkas
+# Menampilkan hasil akhirnya dalam bentuk tabel ringkas
 hasil_kecamatan <- data.frame(
-  Kecamatan = "Moncongloe",                 # Ganti nama kecamatan sesuai file yang dihitung
+  Kecamatan = "Moncongloe",                 
   Jumlah_Faskes = n_pts,
-  Observed_Mean_Dist = d_o, #obs_dist,
-  Expected_Mean_Dist = d_e, #exp_dist,
-  NNI = ann, #nni_val,
+  Observed_Mean_Dist = d_o, 
+  Expected_Mean_Dist = d_e, 
+  NNI = ann, 
   Z_Score = z_score,
   P_Value = p_value,
   pola = pola
   
 )
-
 print(hasil_kecamatan)
 
-##SIMBANG
-# 2. Masukkan path file .gpkg kecamatan
+## 11. SIMBANG
+# Masukkan path file .gpkg kecamatan Simbang
 file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Simbang.gpkg"
 
-# 3. Baca data spasial .gpkg
+# Baca data spasial .gpkg
 pt_kec <- st_read(file_path)
 
-# 4. Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750)
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
 pt_kec <- st_transform(pt_kec, 32750)
 
-# 5. Ambil koordinat titik dan hitung jumlah faskesnya
+# Mengidentifikasi koordinat titik dan menghitung jumlah faskesnya
 coords <- st_coordinates(pt_kec)
 n_pts <- nrow(pt_kec)
 
-# Input luas wilayah
+# Input luas wilayah Simbang
 luas_kec <- 101433475
 
-# 6. Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+# Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
 win <- owin(range(coords[,1]), range(coords[,2]))
 ppp_kec <- ppp(coords[,1], coords[,2], window = win)
 
-# 7. Hitung jarak terdekat (Observed), jarak teoretis (Expected), dan NNI
-#obs_dist <- mean(nndist(ppp_kec))         # Rata-rata jarak nyata terdekat
-#area_win <- area(win)                     # Luas area wilayah
-#exp_dist <- 0.5 / sqrt(n_pts / area_win)  # Jarak teoretis pola acak
-#nni_val <- obs_dist / exp_dist            # Nilai Indeks Nearest Neighbor
 
-# 8. Perhitungan Manual ANN, Z-Score, dan P-Value
+# Perhitungan  ANN, Z-Score, dan P-Value
 nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
 d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
-d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan teoretis jika pola acak
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan jika pola acak
 ann <- d_o / d_e                         # Indeks Nearest Neighbor
 
 # Menghitung Standard Error (SE) dan Z-score
 se <- 0.26136 / sqrt(n_pts^2 / luas_kec)
 z_score <- (d_o - d_e) / se
 
-# Menghitung P-value (dua sisi)
+# Menghitung P-value 
 p_value <- 2 * pnorm(-abs(z_score))
 
 pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
@@ -586,13 +571,13 @@ pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
                       ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
                              ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
 
-# 8. Tampilkan hasil akhirnya dalam bentuk tabel ringkas
+#Menampilkan hasil akhirnya dalam bentuk tabel ringkas
 hasil_kecamatan <- data.frame(
-  Kecamatan = "Simbang",                 # Ganti nama kecamatan sesuai file yang dihitung
+  Kecamatan = "Simbang",                
   Jumlah_Faskes = n_pts,
-  Observed_Mean_Dist = d_o, #obs_dist,
-  Expected_Mean_Dist = d_e, #exp_dist,
-  NNI = ann, #nni_val,
+  Observed_Mean_Dist = d_o, 
+  Expected_Mean_Dist = d_e, 
+  NNI = ann,
   Z_Score = z_score,
   P_Value = p_value,
   pola = pola
@@ -601,37 +586,31 @@ hasil_kecamatan <- data.frame(
 
 print(hasil_kecamatan)
 
-##TANRALILI
-# 2. Masukkan path file .gpkg kecamatan
+## 12. TANRALILI
+# Masukkan path file .gpkg kecamatan
 file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Tanralili.gpkg"
 
-# 3. Baca data spasial .gpkg
+# Baca data spasial .gpkg
 pt_kec <- st_read(file_path)
 
-# 4. Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750)
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
 pt_kec <- st_transform(pt_kec, 32750)
 
-# 5. Ambil koordinat titik dan hitung jumlah faskesnya
+# Mengidentifikasi koordinat titik dan menghitung jumlah faskesnya
 coords <- st_coordinates(pt_kec)
 n_pts <- nrow(pt_kec)
 
-# Input luas wilayah
+# Input luas wilayah Simbang
 luas_kec <- 77129978
 
-# 6. Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+# Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
 win <- owin(range(coords[,1]), range(coords[,2]))
 ppp_kec <- ppp(coords[,1], coords[,2], window = win)
 
-# 7. Hitung jarak terdekat (Observed), jarak teoretis (Expected), dan NNI
-#obs_dist <- mean(nndist(ppp_kec))         # Rata-rata jarak nyata terdekat
-#area_win <- area(win)                     # Luas area wilayah
-#exp_dist <- 0.5 / sqrt(n_pts / area_win)  # Jarak teoretis pola acak
-#nni_val <- obs_dist / exp_dist            # Nilai Indeks Nearest Neighbor
-
-# 8. Perhitungan Manual ANN, Z-Score, dan P-Value
+# Perhitungan  ANN, Z-Score, dan P-Value
 nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
 d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
-d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan teoretis jika pola acak
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan jika pola acak
 ann <- d_o / d_e                         # Indeks Nearest Neighbor
 
 # Menghitung Standard Error (SE) dan Z-score
@@ -646,52 +625,45 @@ pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
                       ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
                              ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
 
-# 8. Tampilkan hasil akhirnya dalam bentuk tabel ringkas
+# Menampilkan hasil akhirnya dalam bentuk tabel ringkas
 hasil_kecamatan <- data.frame(
-  Kecamatan = "Tanralili",                 # Ganti nama kecamatan sesuai file yang dihitung
+  Kecamatan = "Tanralili",                
   Jumlah_Faskes = n_pts,
-  Observed_Mean_Dist = d_o, #obs_dist,
-  Expected_Mean_Dist = d_e, #exp_dist,
-  NNI = ann, #nni_val,
+  Observed_Mean_Dist = d_o, 
+  Expected_Mean_Dist = d_e, 
+  NNI = ann,
   Z_Score = z_score,
   P_Value = p_value,
   pola = pola
   
 )
-
 print(hasil_kecamatan)
 
-##TOMPOBULU
-# 2. Masukkan path file .gpkg kecamatan
+## 13. TOMPOBULU
+# Masukkan path file .gpkg kecamatan Tompobulu 
 file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Tompobulu.gpkg"
 
-# 3. Baca data spasial .gpkg
+# Baca data spasial .gpkg
 pt_kec <- st_read(file_path)
 
-# 4. Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750)
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
 pt_kec <- st_transform(pt_kec, 32750)
 
-# 5. Ambil koordinat titik dan hitung jumlah faskesnya
+# Mengidentifikasi koordinat titik dan menghitung jumlah faskesnya
 coords <- st_coordinates(pt_kec)
 n_pts <- nrow(pt_kec)
 
-# Input luas wilayah
+# Input luas wilayah Tompobulu
 luas_kec <- 259753560 
 
-# 6. Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+# Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
 win <- owin(range(coords[,1]), range(coords[,2]))
 ppp_kec <- ppp(coords[,1], coords[,2], window = win)
 
-# 7. Hitung jarak terdekat (Observed), jarak teoretis (Expected), dan NNI
-#obs_dist <- mean(nndist(ppp_kec))         # Rata-rata jarak nyata terdekat
-#area_win <- area(win)                     # Luas area wilayah
-#exp_dist <- 0.5 / sqrt(n_pts / area_win)  # Jarak teoretis pola acak
-#nni_val <- obs_dist / exp_dist            # Nilai Indeks Nearest Neighbor
-
-# 8. Perhitungan Manual ANN, Z-Score, dan P-Value
+# Perhitungan ANN, Z-Score, dan P-Value
 nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
 d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
-d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan teoretis jika pola acak
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan jika pola acak
 ann <- d_o / d_e                         # Indeks Nearest Neighbor
 
 # Menghitung Standard Error (SE) dan Z-score
@@ -706,13 +678,13 @@ pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
                       ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
                              ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
 
-# 8. Tampilkan hasil akhirnya dalam bentuk tabel ringkas
+# Menampilkan hasil akhirnya dalam bentuk tabel ringkas
 hasil_kecamatan <- data.frame(
-  Kecamatan = "Tompobulu",                 # Ganti nama kecamatan sesuai file yang dihitung
+  Kecamatan = "Tompobulu",                 
   Jumlah_Faskes = n_pts,
-  Observed_Mean_Dist = d_o, #obs_dist,
-  Expected_Mean_Dist = d_e, #exp_dist,
-  NNI = ann, #nni_val,
+  Observed_Mean_Dist = d_o, 
+  Expected_Mean_Dist = d_e, 
+  NNI = ann,
   Z_Score = z_score,
   P_Value = p_value,
   pola = pola
@@ -721,37 +693,31 @@ hasil_kecamatan <- data.frame(
 
 print(hasil_kecamatan)
 
-##TURIKALE
-# 2. Masukkan path file .gpkg kecamatan
+## 14. TURIKALE
+# Masukkan path file .gpkg kecamatan Turikale
 file_path <- "C:\\Users\\LENOVO\\OneDrive - Telkom University\\Collage\\TA NEW\\QGIS\\ann_new\\kec_gpkg\\kecamatan_Turikale.gpkg"
 
-# 3. Baca data spasial .gpkg
+# Baca data spasial .gpkg
 pt_kec <- st_read(file_path)
 
-# 4. Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750)
+# Pastikan sistem koordinat (CRS) sudah UTM Zone 50S (EPSG: 32750) untuk Wilayah Maros
 pt_kec <- st_transform(pt_kec, 32750)
 
-# 5. Ambil koordinat titik dan hitung jumlah faskesnya
+# Mengidentifikasi koordinat titik dan menghitung jumlah faskesnya
 coords <- st_coordinates(pt_kec)
 n_pts <- nrow(pt_kec)
 
-# Input luas wilayah
+# Input luas wilayah Turikale
 luas_kec <- 23201953
 
-# 6. Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
+# Buat bingkai wilayah (window) berdasarkan titik terluar dan objek point pattern (ppp)
 win <- owin(range(coords[,1]), range(coords[,2]))
 ppp_kec <- ppp(coords[,1], coords[,2], window = win)
 
-# 7. Hitung jarak terdekat (Observed), jarak teoretis (Expected), dan NNI
-#obs_dist <- mean(nndist(ppp_kec))         # Rata-rata jarak nyata terdekat
-#area_win <- area(win)                     # Luas area wilayah
-#exp_dist <- 0.5 / sqrt(n_pts / area_win)  # Jarak teoretis pola acak
-#nni_val <- obs_dist / exp_dist            # Nilai Indeks Nearest Neighbor
-
-# 8. Perhitungan Manual ANN, Z-Score, dan P-Value
+# Perhitungan ANN, Z-Score, dan P-Value
 nnd <- nndist(ppp_kec, k = 1)            # Hitung jarak ke tetangga terdekat (k=1)
 d_o <- mean(nnd)                         # Jarak rata-rata observasi nyata
-d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan teoretis jika pola acak
+d_e <- 0.5 / sqrt(n_pts / luas_kec)      # Jarak harapan jika pola acak
 ann <- d_o / d_e                         # Indeks Nearest Neighbor
 
 # Menghitung Standard Error (SE) dan Z-score
@@ -766,18 +732,17 @@ pola <- ifelse(p_value < 0.05 & ann < 1, "Mengelompok (Signifikan)",
                       ifelse(p_value >= 0.05 & ann < 1, "Mengelompok (Tidak Signifikan)",
                              ifelse(p_value >= 0.05 & ann > 1, "Menyebar (Tidak Signifikan)", "Acak"))))
 
-# 8. Tampilkan hasil akhirnya dalam bentuk tabel ringkas
+# Menampilkan hasil akhirnya dalam bentuk tabel ringkas
 hasil_kecamatan <- data.frame(
-  Kecamatan = "Turikale",                 # Ganti nama kecamatan sesuai file yang dihitung
+  Kecamatan = "Turikale",                 
   Jumlah_Faskes = n_pts,
-  Observed_Mean_Dist = d_o, #obs_dist,
-  Expected_Mean_Dist = d_e, #exp_dist,
-  NNI = ann, #nni_val,
+  Observed_Mean_Dist = d_o, 
+  Expected_Mean_Dist = d_e, 
+  NNI = ann,
   Z_Score = z_score,
   P_Value = p_value,
   pola = pola
   
 )
-
-#print(hasil_kecamatan)
+print(hasil_kecamatan)
 
